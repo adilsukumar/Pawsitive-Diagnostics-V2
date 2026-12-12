@@ -1,0 +1,66 @@
+name: Remove the Code Relay 5.0 README section
+
+on:
+  schedule:
+    # 09:07 IST, with daily retries through January 27.
+    - cron: '37 3 21-27 1 *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: expire-code-relay-readme
+  cancel-in-progress: false
+
+jobs:
+  remove-section:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the cleanup window
+        id: window
+        run: |
+          today=$(TZ=Asia/Kolkata date +%F)
+          case "$today" in
+            2027-01-2[1-7]) echo 'active=true' >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Check out the default branch
+        if: steps.window.outputs.active == 'true'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Remove the marked section and publish the README
+        if: steps.window.outputs.active == 'true'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          readme = Path("README.md")
+          data = readme.read_bytes()
+          start = b"<!-- code-relay-5.0:start -->"
+          end = b"<!-- code-relay-5.0:end -->"
+          lines = data.splitlines(keepends=True)
+          starts = [i for i, line in enumerate(lines) if line.rstrip(b"\r\n") == start]
+          ends = [i for i, line in enumerate(lines) if line.rstrip(b"\r\n") == end]
+          if not starts and not ends:
+              print("The Code Relay section is already absent.")
+              raise SystemExit(0)
+          if len(starts) != 1 or len(ends) != 1 or starts[0] >= ends[0]:
+              raise SystemExit("Expected one correctly ordered pair of Code Relay markers.")
+
+          after = ends[0] + 1
+          if after < len(lines) and lines[after] in (b"\n", b"\r\n"):
+              after += 1
+          readme.write_bytes(b"".join(lines[:starts[0]] + lines[after:]))
+          PY
+          if git diff --quiet -- README.md; then
+            exit 0
+          fi
+          git -c core.whitespace=cr-at-eol diff --check -- README.md
+          git add -- README.md
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Remove expired Code Relay 5.0 README section'
+          git push origin HEAD
