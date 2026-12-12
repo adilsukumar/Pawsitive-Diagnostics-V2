@@ -14,6 +14,26 @@ The current repository includes dog profiles, Sense interfaces, USB/Bluetooth tr
 
 This is a prototype: several flows use local or simulated data. The implementation notes below explain how to interpret those paths.
 
+<!-- code-relay-5.0:start -->
+## Code Relay 5.0
+
+**Pawsitive Innovators · AI for Bharat · Round 1 Blueprint**
+
+**Pawsitive Referral Agent** is our proposal for helping community dog caregivers and shelter volunteers send a clear, reviewable case to a veterinarian. A caregiver can report in Odia, Hindi or English, confirm the extracted observations and approve sharing. If the connection drops, the draft waits on the phone and retries using the same case ID.
+
+In the proposed **Evidence Replay** demo, the collar disconnects during a report.
+
+| What happened | What the veterinarian sees |
+| --- | --- |
+| The collar sent a motion reading | A timestamped device observation marked as coming from the collar |
+| The Bluetooth connection dropped | A visible gap in the timeline |
+| A volunteer left an Odia voice note during the outage | A caregiver-confirmed observation with its original time, even if it synced later |
+
+The V2 app and ESP32 collar prototype predate the hackathon. Evidence Replay and the multilingual referral workflow are proposed work. Veterinary review determines the next step.
+
+[Open the V2 prototype](https://pawsitive-diagnostics-v2.vercel.app) · [Code Relay 5.0 on Unstop](https://unstop.com/hackathons/code-relay-50-indian-institute-of-technology-iit-bhubaneswar-1810370)
+<!-- code-relay-5.0:end -->
+
 
 <p><picture><source media="(max-width: 600px)" srcset="assets/readme/section-features-mobile.svg"/><img src="assets/readme/section-features.svg" width="100%" alt="FROM DAILY CARE TO CLINIC VIEWS. Profiles, Sense pages, maps, community and reports."/></picture></p>
 
